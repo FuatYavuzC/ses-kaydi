@@ -11,6 +11,7 @@
 html,body{margin:0;min-height:100%}
 body{font:18px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--zemin);color:var(--yazi);transition:background .15s,color .15s}
 body.soyle{background:var(--isik);color:var(--koyu)}
+[hidden]{display:none!important}
 main{max-width:560px;margin:0 auto;padding:24px 20px 32px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 section{display:none;flex:1;flex-direction:column}
 section.acik{display:flex}
@@ -50,7 +51,7 @@ button:disabled{opacity:.45;cursor:default}
   <label class="alan"><span>Takma ad (gerçek adını yazma)</span><input id="ad" type="text" maxlength="20" autocomplete="off" placeholder="Örnek: mavi"></label>
   <label class="alan"><span>Yaş grubu</span><select id="yas"><option value="">Seç</option><option value="cocuk">Çocuk (12 yaş ve altı)</option><option value="genc">Genç (13-35)</option><option value="orta">Orta yaşlı (36-60)</option><option value="yasli">60 yaş üstü</option></select></label>
   <label class="onay"><input id="onay" type="checkbox"><span>Sesimin bu ışığın sesli komutunu eğitmek ve sınamak için kullanılmasını kabul ediyorum. Işık ileride satılabilir. İstediğim zaman kayıtlarımın silinmesini isteyebilirim. 18 yaşından küçüksem velim onayladı.</span></label>
-  <p class="soluk">Bu sayfa kaydı hiçbir yere göndermez. Sonunda bir dosya çıkar, onu sen gönderirsin.</p>
+  <p class="soluk" id="nereye">Bu sayfa kaydı hiçbir yere göndermez. Sonunda bir dosya çıkar, onu sen gönderirsin.</p>
   <p class="hata" id="h0" role="alert"></p>
   <button class="ana" id="b0">Devam et</button>
 </section>
@@ -76,17 +77,26 @@ button:disabled{opacity:.45;cursor:default}
   <div class="alt"><button id="geri">Son sözü tekrarla</button><button id="dur">Durdur</button></div>
 </section>
 <section id="s4">
-  <h1>Bitti, teşekkürler!</h1>
-  <p>Şimdi kayıt dosyasını, bu sayfayı sana gönderen kişiye gönder.</p>
-  <button class="ana" id="paylas" style="margin-bottom:12px">Dosyayı gönder</button>
-  <button id="indir">Dosyayı indir</button>
-  <p style="margin-top:20px">İndirdiysen WhatsApp'ta <b>ataş &rarr; Belge</b> ile gönder. Dosyanın adı: <b id="dad"></b></p>
-  <p class="soluk">Dosya ulaşana kadar bu sayfayı kapatma.</p>
+  <h1 id="b4" tabindex="-1">Bitti, teşekkürler!</h1>
+  <div id="oto" hidden>
+    <p id="otoyaz" role="status">Son adım: kayıtlarını gönder.</p>
+    <div class="cubuk" id="giden" hidden style="margin:0 0 16px"><i></i></div>
+    <button class="ana" id="gonder">Kayıtlarımı gönder</button>
+  </div>
+  <div id="elle">
+    <p id="elleyaz">Şimdi kayıt dosyasını, bu sayfayı sana gönderen kişiye gönder.</p>
+    <button class="ana" id="paylas" style="margin-bottom:12px">Dosyayı gönder</button>
+    <button id="indir">Dosyayı indir</button>
+    <p style="margin-top:20px">İndirdiysen WhatsApp'ta <b>ataş &rarr; Belge</b> ile gönder. Dosyanın adı: <b id="dad"></b></p>
+    <p class="soluk">Dosya ulaşana kadar bu sayfayı kapatma.</p>
+  </div>
   <p class="hata" id="h4" role="alert"></p>
 </section>
 </main>
 <script>
 "use strict";
+const KUTU="https://pdgiaqbnxewq6pvhx54uiaejya0eyxzj.lambda-url.eu-north-1.on.aws/"; // teslim kutusunun adresi; davet kodu bağlantının sonundadır: #k=...
+const KOD=new URLSearchParams(location.hash.slice(1)).get("k")||"", OTO=!!(KUTU&&KOD);
 const $=i=>document.getElementById(i), A="ışığı aç", K="ışığı kapat", HIZ=16000, SURE=2.8;
 const tekrar=n=>Array.from({length:n*2},(_,i)=>i%2?["kapat",K]:["ac",A]);
 const BOLUM=[
@@ -98,6 +108,7 @@ const BOLUM=[
   sozler:["sesi aç","kapıyı kapat","ışık açık","işini yap","adam siyasi","camı aç","televizyonu kapat","ışığa bak","ışıklar kapalı","işi tamamla","şunu açıkla","kapatıyorum"].map(s=>["benzer",s])}];
 const IS=[]; BOLUM.forEach((b,bi)=>b.sozler.forEach(([s,m],i)=>IS.push({b:bi,s,m,no:i})));
 let ctx,gir,akis,al=null,seviye=0,taban=1,sira=0,durdu=false,tur=0,kayit=[],zemin=null,dosya=null,kilit=null,bitti=false;
+if(OTO)$("nereye").textContent="Sonunda \"Kayıtlarımı gönder\"e basınca kayıtların, takma adın ve yaş grubun şifreli bağlantıyla internete yüklenir. Bu sayfayı sana gönderen kişinin özel deposuna gider, oradan 30 gün sonra silinir. O kişi kayıtları eğitim için kendi bilgisayarlarında saklar.";
 const ac=i=>{document.querySelectorAll("section").forEach(e=>e.classList.toggle("acik",e.id===i));scrollTo(0,0)};
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 const hata=e=>{const n=e&&e.name;return n==="NotAllowedError"?"Mikrofon izni verilmedi. Tarayıcının adres çubuğundan mikrofona izin verip yeniden dene.":n==="NotFoundError"?"Bu cihazda mikrofon bulunamadı.":n==="NotReadableError"?"Mikrofonu başka bir uygulama kullanıyor. Onu kapatıp yeniden dene.":"Mikrofon açılamadı: "+(e&&e.message||e)};
@@ -185,7 +196,13 @@ function bitir(){bitti=true;$("iler").firstElementChild.style.width="100%";
  dosya=new File([zip(L)],"ses_"+ad+".zip",{type:"application/zip"});window._dosya=dosya;
  akis.getTracks().forEach(t=>t.stop());if(kilit)kilit.release().catch(()=>{});
  $("dad").textContent=dosya.name;let p=false;try{p=!!(navigator.canShare&&navigator.canShare({files:[dosya]}))}catch(e){}
- $("paylas").style.display=p?"":"none";$("indir").classList.toggle("ana",!p);ac("s4")}
+ $("paylas").style.display=p?"":"none";$("indir").classList.toggle("ana",!p);$("oto").hidden=!OTO;$("elle").hidden=OTO;ac("s4");$("b4").focus()}
+function yukle(p){return new Promise((tamam,yok)=>{const f=new FormData();for(const [a,v] of Object.entries(p.alanlar))f.append(a,v);f.append("file",dosya);const x=new XMLHttpRequest();x.open("POST",p.url);x.timeout=180000;
+ x.upload.onprogress=e=>{if(e.lengthComputable)$("giden").firstElementChild.style.width=100*e.loaded/e.total+"%"};x.onload=()=>x.status>=200&&x.status<300?tamam():yok(Error("yükleme "+x.status));x.onerror=()=>yok(Error("bağlantı"));x.ontimeout=()=>yok(Error("süre"));x.send(f)})}
+$("gonder").onclick=async()=>{const b=$("gonder");b.disabled=true;$("h4").textContent="";$("otoyaz").textContent="Gönderiliyor, sayfayı kapatma...";$("giden").hidden=false;
+ try{const r=await fetch(KUTU,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({kod:KOD})});if(!r.ok)throw Error("izin "+r.status);await yukle(await r.json());
+  kayit=[];$("otoyaz").textContent="Kayıtların ulaştı. Sayfayı kapatabilirsin.";b.hidden=true;$("giden").hidden=true;$("elle").hidden=true}
+ catch(e){b.disabled=false;b.textContent="Yeniden dene";$("giden").hidden=true;$("otoyaz").textContent="Kayıtların henüz gitmedi.";$("h4").textContent="Gönderilemedi ("+e.message+"). İnternetini denetleyip yeniden dene ya da dosyayı kendin gönder.";$("elle").hidden=false;$("elleyaz").textContent="Olmazsa dosyayı, bu sayfayı sana gönderen kişiye gönder."}};
 $("paylas").onclick=async()=>{try{await navigator.share({files:[dosya],title:"Ses kaydı"})}catch(e){if(e.name!=="AbortError")$("h4").textContent="Buradan gönderilemedi. \"Dosyayı indir\"e basıp dosyayı kendin gönder."}};
 $("indir").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(dosya);a.download=dosya.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 </script>
