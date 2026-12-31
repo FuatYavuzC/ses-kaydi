@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ses kaydı</title>
+<style>
+:root{--zemin:#1d2430;--yazi:#eef1f5;--soluk:#aab4c3;--cizgi:#3b4658;--isik:#ffd66b;--koyu:#2a2108;--hata:#ffb4a6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:18px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--zemin);color:var(--yazi);transition:background .15s,color .15s}
+body.soyle{background:var(--isik);color:var(--koyu)}
+main{max-width:560px;margin:0 auto;padding:24px 20px 32px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+section{display:none;flex:1;flex-direction:column}
+section.acik{display:flex}
+h1{font-size:28px;line-height:1.2;margin:0 0 12px}
+p{margin:0 0 14px}
+ul{margin:0 0 16px;padding-left:22px}
+label.alan{display:block;margin:0 0 16px}
+label.alan span{display:block;margin-bottom:6px}
+input[type=text],select{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--cizgi);background:#121822;color:inherit}
+.onay{display:flex;gap:12px;align-items:flex-start;margin:4px 0 20px}
+.onay input{width:24px;height:24px;flex:none;margin-top:2px}
+button{font:inherit;font-weight:600;padding:14px 20px;border-radius:12px;border:1px solid var(--cizgi);background:transparent;color:inherit;cursor:pointer}
+button.ana{background:var(--isik);color:var(--koyu);border-color:var(--isik);width:100%}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #7fb2ff;outline-offset:2px}
+.soluk{color:var(--soluk)}
+.soyle .soluk{color:inherit}
+.hata{color:var(--hata);min-height:1.5em}
+.ust{display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.cubuk{height:8px;border-radius:4px;background:var(--cizgi);overflow:hidden;margin:10px 0 0}
+.cubuk i{display:block;height:100%;width:0;background:var(--isik)}
+.soyle .cubuk{background:rgba(0,0,0,.18)}.soyle .cubuk i{background:var(--koyu)}
+.orta{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px 0}
+#durum{font-size:24px;font-weight:600;min-height:1.6em}
+#soz{font-size:clamp(44px,14vw,84px);line-height:1.1;font-weight:750;margin:8px 0;overflow-wrap:anywhere}
+#uyari{min-height:3em}
+.alt{display:flex;gap:12px}.alt button{flex:1}
+#sev{height:14px;border-radius:7px}
+</style>
+</head>
+<body>
+<main>
+<section id="s0" class="acik">
+  <h1>Işığa sesini öğret</h1>
+  <p>Sesle açılıp kapanan bir ışık yapıyoruz. Ekranda çıkan sözleri okuyarak yardım edebilirsin. Yaklaşık 5 dakika sürer.</p>
+  <ul><li>Sessiz bir odada ol, televizyonu kapat.</li><li>Kulaklığı çıkar, telefonun sesini aç.</li></ul>
+  <label class="alan"><span>Takma ad (gerçek adını yazma)</span><input id="ad" type="text" maxlength="20" autocomplete="off" placeholder="Örnek: mavi"></label>
+  <label class="alan"><span>Yaş grubu</span><select id="yas"><option value="">Seç</option><option value="cocuk">Çocuk (12 yaş ve altı)</option><option value="genc">Genç (13-35)</option><option value="orta">Orta yaşlı (36-60)</option><option value="yasli">60 yaş üstü</option></select></label>
+  <label class="onay"><input id="onay" type="checkbox"><span>Sesimin bu ışığın sesli komutunu eğitmek ve sınamak için kullanılmasını kabul ediyorum. Işık ileride satılabilir. İstediğim zaman kayıtlarımın silinmesini isteyebilirim. 18 yaşından küçüksem velim onayladı.</span></label>
+  <p class="soluk">Bu sayfa kaydı hiçbir yere göndermez. Sonunda bir dosya çıkar, onu sen gönderirsin.</p>
+  <p class="hata" id="h0" role="alert"></p>
+  <button class="ana" id="b0">Devam et</button>
+</section>
+<section id="s1">
+  <h1>Mikrofonu deneyelim</h1>
+  <p>Telefonu yüzünden bir karış uzakta tut ve her zamanki sesinle "merhaba" de.</p>
+  <div class="cubuk" id="sev"><i></i></div>
+  <p class="soluk" id="sevy" style="margin-top:12px" role="status">Seni bekliyorum...</p>
+  <p class="hata" id="h1" role="alert"></p>
+  <button class="ana" id="b1" disabled>Sesim geliyor, devam et</button>
+</section>
+<section id="s2">
+  <p class="soluk" id="bolno"></p>
+  <h1 id="bolad"></h1>
+  <p id="bolyaz"></p>
+  <p>Bip sesini duyunca ekran sarı olur. O zaman sözü <b>bir kez</b> söyle.</p>
+  <button class="ana" id="b2">Hazırım, başla</button>
+</section>
+<section id="s3">
+  <div class="ust"><span id="bolum"></span><span id="sayac"></span></div>
+  <div class="cubuk" id="iler"><i></i></div>
+  <div class="orta"><div id="durum" role="status"></div><div id="soz"></div><p id="uyari"></p></div>
+  <div class="alt"><button id="geri">Son sözü tekrarla</button><button id="dur">Durdur</button></div>
+</section>
+<section id="s4">
+  <h1>Bitti, teşekkürler!</h1>
+  <p>Şimdi kayıt dosyasını, bu sayfayı sana gönderen kişiye gönder.</p>
+  <button class="ana" id="paylas" style="margin-bottom:12px">Dosyayı gönder</button>
+  <button id="indir">Dosyayı indir</button>
+  <p style="margin-top:20px">İndirdiysen WhatsApp'ta <b>ataş &rarr; Belge</b> ile gönder. Dosyanın adı: <b id="dad"></b></p>
+  <p class="soluk">Dosya ulaşana kadar bu sayfayı kapatma.</p>
+  <p class="hata" id="h4" role="alert"></p>
+</section>
+</main>
+<script>
+"use strict";
+const $=i=>document.getElementById(i), A="ışığı aç", K="ışığı kapat", HIZ=16000, SURE=2.8;
+const tekrar=n=>Array.from({length:n*2},(_,i)=>i%2?["kapat",K]:["ac",A]);
+const BOLUM=[
+ {kod:"yakin_normal",ad:"Her zamanki sesinle",yaz:"Telefonu yüzünden bir kol boyu uzakta tut ya da masaya koy.",sozler:tekrar(5)},
+ {kod:"yakin_hizli",ad:"Hızlıca",yaz:"Aynı yerde kal. Acelen varmış gibi, günlük konuşmandaki gibi çabuk söyle.",sozler:tekrar(4)},
+ {kod:"yakin_alcak",ad:"Alçak sesle",yaz:"Yanında biri uyuyormuş gibi alçak sesle söyle. Fısıldama.",sozler:tekrar(3)},
+ {kod:"uzak_normal",ad:"Uzaktan",yaz:"Telefonu ekranı sana dönük bir yere koy, 2-3 adım uzaklaş. Başladıktan sonra 5 saniyen var.",bekle:5,sozler:tekrar(5)},
+ {kod:"benzer",ad:"Başka sözler",yaz:"Telefonu yeniden yanına al. Bu kez ekranda her defasında başka bir söz çıkar, onu oku.",
+  sozler:["sesi aç","kapıyı kapat","ışık açık","işini yap","adam siyasi","camı aç","televizyonu kapat","ışığa bak","ışıklar kapalı","işi tamamla","şunu açıkla","kapatıyorum"].map(s=>["benzer",s])}];
+const IS=[]; BOLUM.forEach((b,bi)=>b.sozler.forEach(([s,m],i)=>IS.push({b:bi,s,m,no:i})));
+let ctx,gir,akis,al=null,seviye=0,taban=1,sira=0,durdu=false,tur=0,kayit=[],zemin=null,dosya=null,kilit=null,bitti=false;
+const ac=i=>{document.querySelectorAll("section").forEach(e=>e.classList.toggle("acik",e.id===i));scrollTo(0,0)};
+const bekle=ms=>new Promise(r=>setTimeout(r,ms));
+const hata=e=>{const n=e&&e.name;return n==="NotAllowedError"?"Mikrofon izni verilmedi. Tarayıcının adres çubuğundan mikrofona izin verip yeniden dene.":n==="NotFoundError"?"Bu cihazda mikrofon bulunamadı.":n==="NotReadableError"?"Mikrofonu başka bir uygulama kullanıyor. Onu kapatıp yeniden dene.":"Mikrofon açılamadı: "+(e&&e.message||e)};
+
+$("b0").onclick=async()=>{
+ const h=$("h0");h.textContent="";
+ if(!$("ad").value.trim())return h.textContent="Bir takma ad yaz.",$("ad").focus();
+ if(!$("yas").value)return h.textContent="Yaş grubunu seç.",$("yas").focus();
+ if(!$("onay").checked)return h.textContent="Devam etmek için onay kutusunu işaretle.",$("onay").focus();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return h.textContent="Bu tarayıcı burada mikrofonu açamıyor. Sayfayı bilgisayarda Chrome ya da Edge ile aç.";
+ $("b0").disabled=true;
+ try{
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();await ctx.resume();
+  akis=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}});
+  akis.getAudioTracks()[0].onended=()=>{if(!bitti){dursun();$("uyari").textContent="Mikrofon kapandı. Sayfayı yenileyip baştan başla."}};
+  gir=ctx.createMediaStreamSource(akis);const p=ctx.createScriptProcessor(2048,1,1),z=ctx.createGain();z.gain.value=0;
+  p.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0);let t=0;for(const v of x)t+=v*v;seviye=Math.sqrt(t/x.length);if(al)al.push(new Float32Array(x))};
+  gir.connect(p);p.connect(z);z.connect(ctx.destination);window._p=p;
+  ac("s1");mikrofonDene();
+ }catch(e){h.textContent=hata(e)}
+ $("b0").disabled=false};
+
+async function mikrofonDene(){
+ let iyi=0,t=performance.now();const c=$("sev").firstElementChild,L=[];
+ while($("s1").classList.contains("acik")){
+  await bekle(60);L.push(seviye);const db=20*Math.log10(seviye+1e-6);c.style.width=Math.max(0,Math.min(100,(db+65)*1.8))+"%";
+  const s=[...L].sort((a,b)=>a-b);taban=s[Math.floor(s.length*.2)]||1e-6;
+  if(L.length>8&&seviye>taban*4&&db>-55)iyi++;
+  if(iyi>=3&&$("b1").disabled){$("b1").disabled=false;$("sevy").textContent="Sesin geliyor."}
+  if($("b1").disabled&&performance.now()-t>12000)$("h1").textContent="Ses gelmiyor. Mikrofonu kapatan bir şey var mı bak ve biraz daha yüksek konuş.";else $("h1").textContent="";}
+}
+$("b1").onclick=async()=>{try{kilit=await navigator.wakeLock.request("screen")}catch(e){}bolumAc(0)};
+function bolumAc(i){const b=BOLUM[i];$("bolno").textContent="Bölüm "+(i+1)+" / "+BOLUM.length;$("bolad").textContent=b.ad;$("bolyaz").textContent=b.yaz;ac("s2");$("b2").focus()}
+$("b2").onclick=async()=>{const b=BOLUM[IS[sira].b];ac("s3");durdu=false;$("dur").textContent="Durdur";await ctx.resume();yurut(b.bekle||1)};
+
+function bip(){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.02;o.frequency.value=1000;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.setValueAtTime(.35,t+.14);g.gain.linearRampToValueAtTime(0,t+.16);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.17)}
+async function kaydet(sn){const hedef=sn*ctx.sampleRate,b=al=[];let bas=performance.now();
+ while(b.reduce((t,x)=>t+x.length,0)<hedef){await bekle(40);if(al!==b)throw Error("bırakıldı");if(performance.now()-bas>sn*1000+4000){al=null;throw Error("Mikrofondan ses gelmiyor.")}}
+ if(al===b)al=null;const n=b.reduce((t,x)=>t+x.length,0),y=new Float32Array(n);let i=0;for(const x of b){y.set(x,i);i+=x.length}
+ const O=new OfflineAudioContext(1,Math.round(sn*HIZ),HIZ),k=O.createBufferSource(),q=O.createBuffer(1,n,ctx.sampleRate);q.copyToChannel(y,0);k.buffer=q;k.connect(O.destination);k.start();return (await O.startRendering()).getChannelData(0).slice()}
+function olc(x){const n=320,E=[];let tepe=0;for(let i=0;i+n<=x.length;i+=n){let t=0;for(let j=i;j<i+n;j++){t+=x[j]*x[j];tepe=Math.max(tepe,Math.abs(x[j]))}E.push(10*Math.log10(t/n+1e-10))}
+ const s=[...E].sort((a,b)=>a-b),alt=s[Math.floor(s.length*.15)],ust=s[Math.floor(s.length*.97)],es=alt+(ust-alt)*.45,ses=E.map((v,i)=>v>es?i:-1).filter(i=>i>=0);
+ return{fark:Math.round((ust-alt)*10)/10,tepe:Math.round(tepe*1000)/1000,bas:ses.length?ses[0]*.02:0,son:ses.length?(ses[ses.length-1]+1)*.02:0}}
+
+function goster(i){const q=IS[i],b=BOLUM[q.b];$("bolum").textContent=b.ad;$("sayac").textContent=(i+1)+" / "+IS.length;$("iler").firstElementChild.style.width=100*i/IS.length+"%";$("soz").textContent=q.m;$("geri").disabled=i===0||IS[i-1].b!==q.b}
+async function yurut(ilk){const ben=++tur,dur=()=>ben!==tur;let deneme=0;
+ try{
+  goster(sira);
+  if(!zemin){$("durum").textContent="Önce 4 saniye sessiz dur";$("soz").textContent="Şşş...";await bekle(600);if(dur())return;const z=await kaydet(4);if(dur())return;zemin=z;goster(sira)}
+  for(let s=ilk;s>1;s--){$("durum").textContent="Yerine geç: "+s;await bekle(1000);if(dur())return}
+  while(sira<IS.length){
+   const q=IS[sira];goster(sira);$("durum").textContent="Bipi bekle";await bekle(deneme?1500:1100);if(dur())return;
+   $("uyari").textContent="";bip();await bekle(230);if(dur())return;
+   document.body.classList.add("soyle");$("durum").textContent="Şimdi söyle";
+   const x=await kaydet(SURE);document.body.classList.remove("soyle");if(dur())return;
+   const o=olc(x);let u="";if(o.fark<9)u="Sesini duyamadım. Biraz daha yüksek söyle.";else if(o.son>SURE-.06&&o.bas>.3)u="Söz yarım kaldı. Bipten hemen sonra söyle.";else if(o.tepe>.985)u="Ses çok yüksek geldi. Telefondan biraz uzaklaş.";
+   if(u&&deneme<2){deneme++;$("uyari").textContent=u+" Yeniden deneyelim.";continue}
+   kayit[sira]={x,o,uyari:u};deneme=0;const once=q.b;sira++;
+   if(sira<IS.length&&IS[sira].b!==once){tur++;bolumAc(IS[sira].b);return}
+  }
+  bitir();
+ }catch(e){if(dur())return;dursun();$("uyari").textContent=e.message||String(e)}
+}
+function dursun(){tur++;al=null;durdu=true;document.body.classList.remove("soyle");$("durum").textContent="Durdu";$("dur").textContent="Devam et"}
+$("dur").onclick=async()=>{if(!durdu)return dursun();durdu=false;$("dur").textContent="Durdur";$("uyari").textContent="";await ctx.resume();yurut(1)};
+$("geri").onclick=async()=>{if(sira>0&&IS[sira-1].b===IS[sira].b){tur++;al=null;document.body.classList.remove("soyle");sira--;durdu=false;$("dur").textContent="Durdur";$("uyari").textContent="";await ctx.resume();yurut(1)}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&$("s3").classList.contains("acik")&&!durdu)dursun()});
+addEventListener("beforeunload",e=>{if(kayit.length){e.preventDefault();e.returnValue=""}});
+
+function wav(x){const b=new ArrayBuffer(44+x.length*2),d=new DataView(b),y=(i,s)=>{for(let j=0;j<s.length;j++)d.setUint8(i+j,s.charCodeAt(j))};y(0,"RIFF");d.setUint32(4,36+x.length*2,true);y(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,HIZ,true);d.setUint32(28,HIZ*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);y(36,"data");d.setUint32(40,x.length*2,true);for(let i=0;i<x.length;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return new Uint8Array(b)}
+const CRC=(()=>{const t=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[i]=c>>>0}return b=>{let c=~0;for(const v of b)c=t[(c^v)&255]^(c>>>8);return~c>>>0}})();
+function zip(L){const P=[],M=[];let y=0;for(const [ad,b] of L){const n=new TextEncoder().encode(ad),c=CRC(b),h=new DataView(new ArrayBuffer(30)),m=new DataView(new ArrayBuffer(46));
+ h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,33,true);h.setUint32(14,c,true);h.setUint32(18,b.length,true);h.setUint32(22,b.length,true);h.setUint16(26,n.length,true);
+ m.setUint32(0,0x02014b50,true);m.setUint16(4,20,true);m.setUint16(6,20,true);m.setUint16(14,33,true);m.setUint32(16,c,true);m.setUint32(20,b.length,true);m.setUint32(24,b.length,true);m.setUint16(28,n.length,true);m.setUint32(42,y,true);
+ P.push(new Uint8Array(h.buffer),n,b);M.push(new Uint8Array(m.buffer),n);y+=30+n.length+b.length}
+ const mb=M.reduce((t,b)=>t+b.length,0),s=new DataView(new ArrayBuffer(22));s.setUint32(0,0x06054b50,true);s.setUint16(8,L.length,true);s.setUint16(10,L.length,true);s.setUint32(12,mb,true);s.setUint32(16,y,true);
+ return new Blob([...P,...M,new Uint8Array(s.buffer)],{type:"application/zip"})}
+
+function bitir(){bitti=true;$("iler").firstElementChild.style.width="100%";
+ const ad=($("ad").value.trim().toLocaleLowerCase("tr").replace(/[çğıöşü]/g,c=>({"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u"})[c]).replace(/[^a-z0-9]/g,"")||"kisi");
+ const L=[["zemin.wav",wav(zemin)]],R=[];
+ IS.forEach((q,i)=>{const k=kayit[i],d=q.s+"_"+BOLUM[q.b].kod+"_"+String(i).padStart(2,"0")+".wav";L.push([d,wav(k.x)]);R.push({dosya:d,soz:q.s,grup:BOLUM[q.b].kod,metin:q.m,...k.o,uyari:k.uyari})});
+ const T=akis.getAudioTracks()[0],ay=T.getSettings?T.getSettings():{};
+ L.push(["bilgi.json",new TextEncoder().encode(JSON.stringify({surum:1,kisi:ad,yas:$("yas").value,onay:new Date().toISOString(),hiz:HIZ,cihaz_hizi:ctx.sampleRate,yanki:ay.echoCancellation,gurultu:ay.noiseSuppression,kazanc:ay.autoGainControl,telefon:/Android|iPhone|iPad/i.test(navigator.userAgent),kayitlar:R}))]);
+ dosya=new File([zip(L)],"ses_"+ad+".zip",{type:"application/zip"});window._dosya=dosya;
+ akis.getTracks().forEach(t=>t.stop());if(kilit)kilit.release().catch(()=>{});
+ $("dad").textContent=dosya.name;let p=false;try{p=!!(navigator.canShare&&navigator.canShare({files:[dosya]}))}catch(e){}
+ $("paylas").style.display=p?"":"none";$("indir").classList.toggle("ana",!p);ac("s4")}
+$("paylas").onclick=async()=>{try{await navigator.share({files:[dosya],title:"Ses kaydı"})}catch(e){if(e.name!=="AbortError")$("h4").textContent="Buradan gönderilemedi. \"Dosyayı indir\"e basıp dosyayı kendin gönder."}};
+$("indir").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(dosya);a.download=dosya.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+</script>
+</body>
+</html>
