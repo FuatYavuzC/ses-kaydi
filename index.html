@@ -149,7 +149,10 @@ async function kaydet(sn){const hedef=sn*ctx.sampleRate,b=al=[];let bas=performa
  while(b.reduce((t,x)=>t+x.length,0)<hedef){await bekle(40);if(al!==b)throw Error("bırakıldı");if(performance.now()-bas>sn*1000+4000){al=null;throw Error("Mikrofondan ses gelmiyor.")}}
  if(al===b)al=null;const n=b.reduce((t,x)=>t+x.length,0),y=new Float32Array(n);let i=0;for(const x of b){y.set(x,i);i+=x.length}
  const O=new OfflineAudioContext(1,Math.round(sn*HIZ),HIZ),k=O.createBufferSource(),q=O.createBuffer(1,n,ctx.sampleRate);q.copyToChannel(y,0);k.buffer=q;k.connect(O.destination);k.start();return (await O.startRendering()).getChannelData(0).slice()}
-function olc(x){const n=320,E=[];let tepe=0;for(let i=0;i+n<=x.length;i+=n){let t=0;for(let j=i;j<i+n;j++){t+=x[j]*x[j];tepe=Math.max(tepe,Math.abs(x[j]))}E.push(10*Math.log10(t/n+1e-10))}
+// Hoparlör gecikirse bipin sonu kayda girebilir: ilk 0,6 saniyede 1000 Hz'in baskın olduğu parçalar ölçüme katılmaz.
+function bipSonu(x){const n=320,c=2*Math.cos(2*Math.PI*1000/HIZ);let son=0;for(let i=0;i<30;i++){let a=0,b=0,t=0;for(let j=i*n;j<i*n+n;j++){const y=x[j]+c*a-b;b=a;a=y;t+=x[j]*x[j]}if(t/n>1e-5&&2*(a*a+b*b-c*a*b)/(n*t)>.6)son=i+3}return son*n}
+function olc(ham){const kes=bipSonu(ham),x=ham.subarray(kes),o=olcHam(x);o.bas+=kes/HIZ;o.son+=kes/HIZ;return o}
+function olcHam(x){const n=320,E=[];let tepe=0;for(let i=0;i+n<=x.length;i+=n){let t=0;for(let j=i;j<i+n;j++){t+=x[j]*x[j];tepe=Math.max(tepe,Math.abs(x[j]))}E.push(10*Math.log10(t/n+1e-10))}
  const s=[...E].sort((a,b)=>a-b),alt=s[Math.floor(s.length*.15)],ust=s[Math.floor(s.length*.97)],es=alt+(ust-alt)*.45,ses=E.map((v,i)=>v>es?i:-1).filter(i=>i>=0);
  return{fark:Math.round((ust-alt)*10)/10,tepe:Math.round(tepe*1000)/1000,bas:ses.length?ses[0]*.02:0,son:ses.length?(ses[ses.length-1]+1)*.02:0}}
 
@@ -161,10 +164,10 @@ async function yurut(ilk){const ben=++tur,dur=()=>ben!==tur;let deneme=0;
   for(let s=ilk;s>1;s--){$("durum").textContent="Yerine geç: "+s;await bekle(1000);if(dur())return}
   while(sira<IS.length){
    const q=IS[sira];goster(sira);$("durum").textContent="Bipi bekle";await bekle(deneme?1500:1100);if(dur())return;
-   $("uyari").textContent="";bip();await bekle(230);if(dur())return;
+   $("uyari").textContent="";bip();await bekle(420+Math.min(400,1000*(ctx.outputLatency||0)));if(dur())return;
    document.body.classList.add("soyle");$("durum").textContent="Şimdi söyle";
    const x=await kaydet(SURE);document.body.classList.remove("soyle");if(dur())return;
-   const o=olc(x);let u="";if(o.fark<9)u="Sesini duyamadım. Biraz daha yüksek söyle.";else if(o.son>SURE-.06&&o.bas>.3)u="Söz yarım kaldı. Bipten hemen sonra söyle.";else if(o.tepe>.985)u="Ses çok yüksek geldi. Telefondan biraz uzaklaş.";
+   const o=olc(x);let u="";if(o.fark<14)u="Sesini duyamadım. Biraz daha yüksek söyle.";else if(o.son>SURE-.06&&o.bas>.3)u="Söz yarım kaldı. Bipten hemen sonra söyle.";else if(o.tepe>.985)u="Ses çok yüksek geldi. Telefondan biraz uzaklaş.";
    if(u&&deneme<2){deneme++;$("uyari").textContent=u+" Yeniden deneyelim.";continue}
    kayit[sira]={x,o,uyari:u};deneme=0;const once=q.b;sira++;
    if(sira<IS.length&&IS[sira].b!==once){tur++;bolumAc(IS[sira].b);return}
